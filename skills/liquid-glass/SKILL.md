@@ -1,84 +1,101 @@
 ---
-name: liquid-glass
-description: Add liquid glass UI to a React app with Liquid Glass UI (bilalgursen/liquid-glass) — copy-paste components, one verb each: glass buttons (press), async action buttons whose arrow droplet melts into the body when pressed (merge), tabs whose selection travels as a lens (travel), badges with text flowing through the glass (flow), slide-to-confirm tracks with a glass thumb (drag), glass cards that hold content over moving colour (hold), button groups that share one body of glass (share), range sliders (slide), on/off switches (flip), checkboxes (tick) selects whose list stretches out of the button (stretch) dropdown menus that pour out of a button or a whole button group (open), search fields that look in several layers at once (find) and dialogs that rise over the page as a pane of glass (rise). Use when the user asks for liquid glass, glassmorphism with real refraction, Apple-style glass, glass cards or widgets, glass sliders, switches / toggles or checkboxes, glass dialogs or modals, gooey/droplet buttons, slide to confirm / slide to pay / slide to unlock, or mentions Liquid Glass UI. Installs the real component files instead of re-implementing them.
+name: flutter-liquid-glass
+description: Add Liquid Glass UI to a Flutter 3.47+ / Dart 3.13+ app — Apple-style refracting glass components ported from bilalgursen/liquid-glass. Use when the user asks for liquid glass, glassmorphism with real refraction, Apple-style glass, glass cards or widgets, glass sliders, switches / toggles or checkboxes, glass dialogs or modals, gooey/droplet buttons, slide to confirm, or mentions Liquid Glass UI or flutter_liquid_glass_ui. Installs the official Flutter package instead of re-implementing the engine or shader.
 ---
 
-# Liquid Glass UI
+> This skill folder is the Flutter 3.47+ / Dart 3.13+ Liquid Glass UI skill (package `flutter_liquid_glass_ui`). It is no longer a React 19 + Tailwind skill. The same content lives in `skills/flutter-liquid-glass/`.
 
-Copy-paste React components drawn in WebGL2, one verb each. Docs: https://liquidglass.onemorethink.dev — every page also exists as Markdown (`/docs/<page>.md`), and `https://liquidglass.onemorethink.dev/llms-full.txt` holds everything.
+
+# Liquid Glass UI for Flutter
+
+Copy-ready Flutter 3.47+ / Dart 3.13+ glass components, one verb each. Package: `flutter_liquid_glass_ui`. Upstream design language: https://github.com/bilalgursen/liquid-glass. This repository: https://github.com/cris-029/flutter-liquid-glass-ui.
 
 ## Non-negotiable rules
 
-1. **Install, never re-implement.** Use the shadcn command below, or copy files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components byte for byte. Do not write your own shader, port the engine to another library, "simplify" it, or translate identifiers. The look depends on exact constants.
-2. **Do not edit files in `components/liquid-glass/`.** Customise only through documented props, `className` (`bg-*`, `text-*`, sizes, position) and the `--glass-tint` CSS variable.
-3. **Copy the examples as they are.** The code in `references/components.md` is the exact source of each live demo.
-4. Requirements: React 19, Tailwind CSS v4, an `@/` import alias to the source folder. Files already start with `"use client"`.
+1. **Install the official package, never re-implement.** Add the git (or path) dependency below. Do not write your own shader, port the engine to another library, or "simplify" `shaders/liquid_glass.frag`. The look depends on exact constants.
+2. **Do not edit files in the package (`lib/src/core/`, `shaders/`).** Customize only through documented props and `LiquidGlassThemeData` (`tintColor` is the `--glass-tint` equivalent, plus refraction, IOR, rim intensity, blur, dispersion, press scale, `GlassMaterial`).
+3. **Check the platform before you add it.** This package requires **Flutter 3.47+ / Dart 3.13+**. It is not a React 19 + Tailwind CSS v4 kit. There is no shadcn CLI, Vite, pnpm, or `@ui-sdk/*`.
+4. **Preserve upstream component source.** Prefer `GlassButton`, `GlassCard`, and the rest of the catalog over custom recreations of the same verb.
+5. **Performance.** Surfaces already wrap glow/blur/custom-paint in `RepaintBoundary`. Avoid putting `BackdropFilter` inside every row of a long scrolling list.
+6. **Accessibility and motion.** Widgets expose `Semantics`. Honour `MediaQuery.disableAnimations` / accessible navigation.
+7. **Test** responsiveness, accessibility, performance, and both the shader path (Impeller) and the painter fallback (tests / software renderers).
+8. **Never replace existing application architecture** (routing, state, data) without justification. This is a UI package you compose into a Flutter app.
+
+## Install
+
+In the app `pubspec.yaml`:
+
+```yaml
+dependencies:
+  flutter_liquid_glass_ui:
+    git:
+      url: https://github.com/cris-029/flutter-liquid-glass-ui.git
+      ref: main
+```
+
+```sh
+flutter pub get
+```
+
+The package registers `shaders/liquid_glass.frag` itself. Do **not** add that shader to the app's `pubspec.yaml`.
+
+## Theme
+
+```dart
+import 'package:flutter_liquid_glass_ui/flutter_liquid_glass_ui.dart';
+
+final glass = LiquidGlassThemeData.dark(); // or .light() / .fromBrightness(brightness)
+
+LiquidGlassTheme.scope(
+  data: glass,
+  child: MaterialApp(
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      extensions: [glass],
+    ),
+    home: const MyHome(),
+  ),
+);
+
+// Later:
+final theme = LiquidGlassTheme.of(context);
+// theme.tintColor, tintStrength, refraction, ior, rimIntensity,
+// blurSigma, dispersion, pressScale, accentColor, foregroundColor, isDark
+```
+
+`LiquidGlassTheme` is an `InheritedWidget`. `LiquidGlassThemeData` is also a `ThemeExtension`, so either (or both) work. Customize `--glass-tint` with `tintColor` / `tintStrength`.
 
 ## Which component
 
 Pick by the verb. They never overlap.
 
-| Verb | Need | Use | Install |
-| --- | --- | --- | --- |
-| Press | One glass button, or a router link styled as one | `GlassButton` (`material`: `clear` \| `tinted`; `asChild` for `<Link>`; needs `@ui-sdk/core` and `@ui-sdk/react`) | `…/r/button.json` |
-| Merge | One async action whose result shows on the button (Deploy → Deploying… → Deployed ✓) | `GlassActionButton` — its arrow is a gooey droplet | `…/r/action-button.json` |
-| Travel | Tabs / segmented control with a sliding glass lens | `GlassTabs`; for your own Radix Tabs or radio group, `GlassLens` (ships with it); needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/tabs.json` |
-| Flow | A one-word "New" badge with text flowing through glass | `GlassBadge` | `…/r/badge.json` |
-| Drag | A deliberate action a stray tap must not trigger (Slide to send $240 → Sending… → Sent ✓) | `GlassSlideToConfirm` (`fillClassName` colours the fill) | `…/r/slide-to-confirm.json` |
-| Hold | A small card of content over colour, imagery or motion (a weather widget, a now-playing card) | `GlassCard` (frosted: `blur` 3 px, `tint` 0.85 light / 0.62 dark; `live` when something moves behind it) | `…/r/card.json` |
-| Share | Two to five related actions in one body of glass (a toolbar, map controls, a split button) | `GlassButtonGroup` with `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText` (`orientation`, `size`, `material`, `disabled`); a toolbar: one tab stop, arrow keys between items; needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/button-group.json` |
-| Slide | Picking a value on a range (volume, brightness) | `RangeSlider` from `controls/RangeSlider` (`value`, `onChange`, `min`, `max`, `step`, `label`; needs `three`, `@ui-sdk/core` and `@ui-sdk/react`) | `…/r/slider.json` |
-| Flip | An on/off setting that takes effect at once | `Switch` from `controls/Switch` (`checked`, `onChange`, `label`; needs `three`, `@ui-sdk/core` and `@ui-sdk/react`) | `…/r/switch.json` |
-| Tick | Choosing items in a list or a form | `Checkbox` from `controls/Checkbox` (`checked`, `onChange`, `label`; needs `three`, `@ui-sdk/core` and `@ui-sdk/react`) | `…/r/checkbox.json` |
-| Stretch | Picking one option from a list that opens out of its button | `GlassSelect` from `glass-select` (`label`, `options`, `value`, `onValueChange`; needs `@ui-sdk/core` and `@ui-sdk/react`); for your own menu or popover, `GlassPopup` (ships with it) | `…/r/select.json` |
-| Open | A menu of actions out of a button or out of a button group's three dots | `GlassDropdownMenu` from `glass-dropdown-menu` with `GlassDropdownMenuTrigger` (`asChild` on a `GlassButtonGroupItem`), `GlassDropdownMenuContent`, `GlassDropdownMenuItem` (`onSelect`, `destructive`), `GlassDropdownMenuSeparator`; needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/dropdown-menu.json` |
-| Unfold | A little more about one control, or a few choices for it, out of the button itself | `GlassPopover` from `glass-popover` with `GlassPopoverTrigger`, `GlassPopoverContent` (`over`, `align`), `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant="solid"`, `onClick`); needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/popover.json` |
-| Grow | A full menu out of a button, on any side: checkable options, one choice among a few, groups, shortcuts, submenus | `GlassMenu` from `glass-menu` with `GlassMenuTrigger`, `GlassMenuContent` (`side`, `align`), `GlassMenuItem` (`onSelect`, `destructive`, `shortcut`), `GlassMenuCheckboxItem` (`value`, `checked`, `onCheckedChange`), `GlassMenuRadioGroup` + `GlassMenuRadioItem`, `GlassMenuGroup` + `GlassMenuLabel`, `GlassMenuShortcut`, `GlassMenuSeparator`, `GlassMenuSub` + `GlassMenuSubTrigger` + `GlassMenuSubContent`; needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/menu.json` |
-| Find | One field that searches several kinds of things (apps, files, people), sources that answer at different speeds | `GlassSearch` from `glass-search` (`label`, `layers`: `{ value, label, icon, items?, search? }[]`, `onAction(item, layer)`, `placeholder`, `layersAfter`); needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/search.json` |
-| Rise | A task the whole page should wait for: a short form, a rename, a choice that needs context; or anything opened from a menu item or from code | `GlassDialog` from `glass-dialog` with `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter`, `GlassDialogClose` (`variant="solid"` or `"destructive"`, `onClick`, `type="submit"`); `createDialogController()` opens it from anywhere; `alert` makes it an alert dialog and `createConfirm()` asks it from code; needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/dialog.json` |
-| Part | Questions and answers, or headings of which only a few are read (a FAQ, sections of settings) | `GlassAccordion` from `glass-accordion` (`defaultValue`/`value` as a list, `multiple`, `collapsible`, `bounce`, `hiddenUntilFound`) with `GlassAccordionItem` (`value`), `GlassAccordionTrigger`, `GlassAccordionContent`; needs `@ui-sdk/core` and `@ui-sdk/react` | `…/r/accordion.json` |
-| — | All of them | — | `…/r/liquid-glass.json` |
+| Verb | Need | Use |
+| --- | --- | --- |
+| Press | One glass button | `GlassButton` (`material`: `clear` \| `tinted`; `size`: `sm` \| `md` \| `lg` \| `xl`; `icon`, `iconPosition`, `tint`, `onPressed`) |
+| Merge | One async action whose result shows on the button | `GlassActionButton` (`onAction`, `pendingLabel`, `successLabel`, `resetAfter`, `resetKey`) |
+| Travel | Tabs / segmented control with a sliding glass lens | `GlassTabs` + `GlassTabOption`; for your own tabs, `GlassLens` |
+| Flow | A one-word "New" badge | `GlassBadge` (`label`, `dotColor`, `speed`, `tint`) |
+| Drag | A deliberate action a stray tap must not trigger | `GlassSlideToConfirm` (`onConfirm`, `threshold`, `pendingLabel`, `successLabel`, `child` is the instruction string) |
+| Hold | A small card of content over colour or motion | `GlassCard` (`material`, `tint`, `blur`, `live`) |
+| Share | Two to five related actions in one body of glass | `GlassButtonGroup` with `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText` |
+| Slide | Picking a value on a range | `GlassSlider` / `GlassRangeSlider` (`value`, `onChanged`, `min`, `max`, `step`) |
+| Flip | An on/off setting | `GlassSwitch` (`value`, `onChanged`, `label`) |
+| Tick | Choosing items in a list or a form | `GlassCheckbox` (`value`, `onChanged`, `label`, `shape`) |
+| Stretch | Picking one option from a list | `GlassSelect` + `GlassSelectOption` |
+| Open | A menu of actions out of a button | `GlassDropdownMenu` + `GlassDropdownMenuItem` |
+| Unfold | A little more about one control | `GlassPopover` (`trigger`, `title`, `description`, `child`) |
+| Grow | A structured menu | `GlassMenu` + `GlassMenuItem` / `GlassMenuLabel` / `GlassMenuCheckboxItem` |
+| Find | One field that searches several kinds of things | `GlassSearch` (`layers`, `onAction`) |
+| Rise | A task the whole page should wait for | `GlassDialog`, `showGlassDialog`, `showGlassConfirm` |
+| Part | Questions and answers | `GlassAccordion` + `GlassAccordionItem` (`variant`: `pills` \| `tiles`) |
 
-`…` = `npx shadcn@latest add https://liquidglass.onemorethink.dev`. Everything wraps your own DOM. `GlassButton`, `GlassButtonGroup`, `GlassTabs`, `GlassSelect`, `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassDialog`, `GlassAccordion`, `GlassSearch`, `RangeSlider`, `Switch` and `Checkbox` take their behaviour from UI SDK and need `@ui-sdk/core` and `@ui-sdk/react` (in beta: keep the exact versions the install adds); `RangeSlider`, `Switch` and `Checkbox` also need `three`. The rest have zero npm dependencies.
+Building blocks: `LiquidGlassSurface`, `LiquidGlassContainer`, `GlassLayer`, `GlassPopup` / `GlassPopupController` (`opening`: `stretch` \| `morph` \| `grow`).
 
-## Essentials
+See `references/components.md` for the exact Dart API of every component.
 
-```tsx
-import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
-import { GlassActionButton, GlassButton, GlassTabs } from '@/components/liquid-glass'
+## Engine notes
 
-// Clear glass bends whatever is behind it; tinted glass takes the background class.
-<GlassButton icon={<ArrowRight />}>Get started</GlassButton>
-<GlassButton material="tinted" className="bg-orange-500 text-white">Continue</GlassButton>
-
-// The glass on your own element (keeps its navigation).
-<GlassButton asChild><Link href="/docs">Read the docs</Link></GlassButton>
-
-// The arrow floats apart as a droplet; pressed, it melts in and stays merged.
-<GlassActionButton material="tinted" className="bg-neutral-900 text-white"
-  pendingLabel="Deploying" successLabel="Deployed" onAction={deploy}>
-  Deploy
-</GlassActionButton>
-
-<GlassTabs aria-label="Range" value={v} onValueChange={setV}
-  options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />
-```
-
-- `GlassSlideToConfirm` takes its instruction as `children` (a string) and fills its container: `<GlassSlideToConfirm pendingLabel="Sending" successLabel="Sent" onConfirm={send}>Slide to send $240</GlassSlideToConfirm>`. Return the real promise from `onConfirm`; a rejection springs the thumb back and shows `errorLabel`.
-- `GlassActionButton`'s arrow is a gooey droplet. Return the real promise from `onAction`; use `resetAfter` (ms) if it should split off again after success. At most one per screen.
-- `GlassButtonGroup` is the glass; its items are plain buttons (`GlassButtonGroupItem`). Never put a `GlassButton` inside it. It is tinted white by default: colour it with a `bg-*` class on the group, or pass `material="clear"`. Nest groups to set some actions apart. It is a toolbar and needs `@ui-sdk/core` and `@ui-sdk/react`: give it an `aria-label`; Tab stops in it once and the arrow keys move between its items.
-- `GlassDropdownMenu` is imported from `glass-dropdown-menu`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. To open it from a button group, wrap that one `GlassButtonGroup` and the content in it and put `GlassDropdownMenuTrigger asChild` around one `GlassButtonGroupItem`.
-- `GlassPopover` is imported from `glass-popover`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. Its button is hidden while the popover is out (it has become it), so always leave a way to close: `GlassPopoverClose`, or the press outside. It opens from its button's edge by itself (`over="center"`: around the button); do not add a `sideOffset` unless you mean to place it. For your own surface with the same motion: `useGlassPopup({ opening: 'morph' })`, with the content wrapped in a `data-glass-list` element and laid over its control.
-- `GlassMenu` is imported from `glass-menu`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. Its button is hidden while the menu is out (its glass has become the menu) and it closes on a press outside, a choice or Escape. Say where the menu lies with `side` and `align` on `GlassMenuContent`; never offset it over the button. Use it for menus with structure (checkbox and radio items, groups, submenus) or a set side; a few plain actions, or a menu out of a `GlassButtonGroup`, are `GlassDropdownMenu`. For your own surface with the same motion: `useGlassPopup({ opening: 'grow' })`, with the content's children wrapped in a `data-glass-list` element.
-- `GlassSearch` is imported from `glass-search`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. Give it `layers`: each has `items` (known up front, ranked as the user types) or `search(query, signal)` (a promise; its results join the list when it settles), or both. Do not filter or debounce yourself, and do not add your own results list under it: the field grows into its own. Its layers bud off as droplets only after the empty field has been waited on (`layersAfter`, 2000 ms), so do not expect them on first paint. It is 48px tall and clear glass: size its width with `className` and give it something to bend. It overlays what is below it when it opens: leave it room, or let it cover.
-- `GlassDialog` is imported from `glass-dialog`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. Always give the content a `GlassDialogTitle`. The pane is never a scroll box: long content scrolls in a child with `min-h-0 overflow-y-auto`. For a form, use `<form method="dialog">` with `<GlassDialogClose type="submit" variant="solid">`: it closes only when the form is valid. `inline` on the content (with `modal="trap-focus"`) keeps it inside the nearest positioned box. For a question that must be answered before something is deleted, pass `alert`, put Cancel first and give the confirming part `variant="destructive"`; to ask from code, `const ask = createConfirm()`, `controller={ask.controller}` on the dialog, `value="confirm"` on the confirming Close part, then `if (await ask()) …`. Content that belongs to one button and should leave the page usable is `GlassPopover`, not a dialog.
-- `GlassAccordion` is imported from `glass-accordion`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react`. Its tiles are clear glass (Dialog's pane): put it over a picture, a coloured section or a page of text, never on a blank page. `GlassAccordionItem`s must be its direct children, each with a `value`; `defaultValue` and `value` are lists (`['shipping']`). Do not set corners or vertical margins on an item: the motion owns them.
-- `GlassSelect` is imported from `glass-select`, not the index, and needs `@ui-sdk/core` and `@ui-sdk/react` (UI SDK is in beta: keep the exact versions the install adds). It is clear glass: give it something to bend. For your own menu or popover use `GlassPopup` (`useGlassPopup`, `GlassPopupAnchor`, `GlassPopupSurface`): the content must carry `data-open` / `data-ending-style` and stay mounted while it animates out, as UI SDK's popups do.
-- Without WebGL2 or before the first frame, components show their plain CSS look. Reduced motion freezes the glass. Do not add your own fallbacks.
-- Dark mode: the glass reads colours from CSS (any theme system works); clear glass picks its text colour from its own tone.
-
-## Reference
-
-- `references/components.md` — every component page: live example source, props table.
-- Turkish docs: https://liquidglass.onemorethink.dev/tr/docs
+- Shader path: `FragmentProgram.fromAsset('shaders/liquid_glass.frag')` inside the package. Overlay only (fresnel, specular rim, chromatic dispersion, organic edge, press shading). Frost is `BackdropFilter` + `ImageFilter.blur`.
+- Fallback: `LiquidGlassRimPainter` when the shader cannot compile (widget tests, software backends).
+- Press physics: kit springs (`GlassSprings.press`, omega 16 / zeta 0.6) scale the surface to `pressScale` (default 0.97).
+- Dark and light recipes ship as `LiquidGlassThemeData.dark()` / `.light()`.

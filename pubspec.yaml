@@ -1,0 +1,31 @@
+name: flutter_liquid_glass_ui
+description: >-
+  Liquid Glass UI for Flutter — Apple-style refracting glass components
+  ported from bilalgursen/liquid-glass.
+version: 0.1.0
+homepage: https://github.com/cris-029/flutter-liquid-glass-ui
+repository: https://github.com/cris-029/flutter-liquid-glass-ui
+issue_tracker: https://github.com/cris-029/flutter-liquid-glass-ui/issues
+topics:
+  - flutter
+  - ui
+  - glass
+  - shaders
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  shaders:
+    - shaders/liquid_glass.frag
