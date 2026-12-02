@@ -1,71 +1,117 @@
-# Liquid Glass UI
+# Liquid Glass UI for Flutter
 
-**Docs:** https://liquidglass.onemorethink.dev · [Türkçe](https://liquidglass.onemorethink.dev/tr) · **For AI:** [llms.txt](https://liquidglass.onemorethink.dev/llms.txt)
+**Flutter 3.47+ / Dart 3.13+** port of [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass).
 
-Glass components for React, drawn in WebGL2, with behaviour from UI SDK. Each is named for the one thing it does: **press**, **merge**, **travel**, **flow**, **drag**, **hold**. Copy a file, get exactly what the demo shows. MIT.
+Apple-style glass components drawn with a custom GLSL fragment shader (fresnel / specular rim, subtle chromatic dispersion, organic edge distortion) plus a frosted `BackdropFilter`. When shaders are unavailable (headless tests, software renderers) the same surfaces fall back to a `CustomPainter` rim and sheen — no hard failures.
+
+This repository is a Flutter package. It is no longer a React 19 + Tailwind CSS v4 + Vite project.
 
 ## Install
 
+In your app `pubspec.yaml`:
+
+```yaml
+dependencies:
+  flutter_liquid_glass_ui:
+    git:
+      url: https://github.com/cris-029/flutter-liquid-glass-ui.git
+      ref: main
+```
+
+Then:
+
 ```sh
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/liquid-glass.json
+flutter pub get
 ```
 
-or copy `src/components/liquid-glass/` into your project as `components/liquid-glass/`. Requirements: React 19, Tailwind CSS v4, an `@/` alias.
+The package registers `shaders/liquid_glass.frag` itself. You do not need to add the shader to your app's `pubspec.yaml`.
 
-```tsx
-import { GlassButton } from '@/components/liquid-glass'
+## Quick start
 
-<GlassButton>Get started</GlassButton>
-<GlassButton material="tinted" className="bg-sky-500 text-white">Save</GlassButton>
-<GlassButton asChild><Link href="/docs">Read the docs</Link></GlassButton>
+```dart
+import 'package:flutter_liquid_glass_ui/flutter_liquid_glass_ui.dart';
+
+final glass = LiquidGlassThemeData.dark(); // or .light()
+
+LiquidGlassTheme.scope(
+  data: glass,
+  child: MaterialApp(
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      extensions: [glass],
+    ),
+    home: Scaffold(
+      body: Center(
+        child: GlassButton(
+          onPressed: () {},
+          child: const Text('Get started'),
+        ),
+      ),
+    ),
+  ),
+);
 ```
+
+Customize through documented props and `LiquidGlassThemeData` (`tintColor` is the `--glass-tint` equivalent, plus refraction, IOR, rim intensity, blur, dispersion, press scale). Do not edit the shader to "simplify" it — the look comes from its constants.
 
 ## The set
 
-One verb each. Nothing overlaps, so picking one takes a second.
+One verb each, matching the upstream catalog. Nothing overlaps.
 
 | Verb | Component | What it does |
 | --- | --- | --- |
-| Press | `GlassButton` | Clear or tinted glass button that swells under the pointer. `asChild` puts it on your own `<Link>`. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Merge | `GlassActionButton` | Async action button: its arrow is a separate droplet that melts into the body when pressed and stays merged through Deploying… → Deployed ✓. The kit's only gooey effect. |
-| Travel | `GlassTabs` | Segmented control whose selection travels as a lens. Ships `GlassLens` for your own Radix Tabs. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Flow | `GlassBadge` | One-word badge with its text flowing through the glass. |
-| Drag | `GlassSlideToConfirm` | Slide-to-confirm track: drag the glass thumb to the end to run one deliberate action (Sending… → Sent ✓); let go early and it springs back. |
-| Hold | `GlassCard` | A frosted glass card that holds your content while its rim bends what slides behind. `live` for moving backdrops. |
-| Share | `GlassButtonGroup` | Related actions in one body of glass, side by side or stacked, with separators and text. The whole body swells under the pointer. A toolbar: one tab stop, arrow keys between its items. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Open | `GlassDropdownMenu` | Menu of actions that swells out of its button, or out of a whole `GlassButtonGroup`, as one body of glass. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Unfold | `GlassPopover` | Small surface its button unfolds into, right where the button is. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Grow | `GlassMenu` | Menu its button grows into, on any side, with submenus, checkbox and radio items, groups and shortcuts. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Rise | `GlassDialog` | Pane of frosted glass that rises over the whole page while the page dims and waits. Forms, `inline` for a frame, a controller to open it from anywhere, `alert` for a question that must be answered. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Part | `GlassAccordion` | Block of glass tiles that part to let one open: the tile steps away, its corners round, and its height springs open a little past its size while the answer clears from a blur. One or several open. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Slide | `RangeSlider` | Range slider whose glass pill opens into a wide lens that bends the track while it is held. Needs `three`, `@ui-sdk/core` and `@ui-sdk/react`. |
-| Flip | `Switch` | On/off switch whose knob swells into clear glass as it crosses the track. Needs `three`, `@ui-sdk/core` and `@ui-sdk/react`. |
-| Tick | `Checkbox` | Checkbox under a cap of clear glass, at rest too. Needs `three`, `@ui-sdk/core` and `@ui-sdk/react`. |
-| Find | `GlassSearch` | Search field that looks in several layers at once: left empty, its layers bud off its end as droplets; typed in, it grows down into its results. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Stretch | `GlassSelect` | Select whose list swells out of its button as one body of glass, on a neck that stretches and snaps. Ships `GlassPopup` for your own menu or popover. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Press | `GlassButton` | Clear or tinted glass button with press-compression. |
+| Merge | `GlassActionButton` | Async action: a trailing droplet melts in through pending → success. |
+| Travel | `GlassTabs` / `GlassLens` | Segmented control whose selection travels as a lens. |
+| Flow | `GlassBadge` | One-word badge whose label streams through the glass. |
+| Drag | `GlassSlideToConfirm` | Drag the glass thumb to confirm a deliberate action. |
+| Hold | `GlassCard` | Frosted card that holds content while its rim bends the backdrop. |
+| Share | `GlassButtonGroup` | Related actions in one body of glass. |
+| Slide | `GlassSlider` (`GlassRangeSlider`) | Range slider with a glass thumb. |
+| Flip | `GlassSwitch` | On/off switch whose knob slides as glass. |
+| Tick | `GlassCheckbox` | Checkbox under a cap of clear glass. |
+| Stretch | `GlassSelect` | Select whose list opens out of its button. |
+| Open | `GlassDropdownMenu` | Menu of actions that swells out of a button. |
+| Unfold | `GlassPopover` | Small surface its trigger unfolds into. |
+| Grow | `GlassMenu` | Structured menu (groups, checkboxes, shortcuts). |
+| Find | `GlassSearch` | One field that searches several layers at once. |
+| Rise | `GlassDialog` / `showGlassDialog` / `showGlassConfirm` | Frosted pane that rises over the page. |
+| Part | `GlassAccordion` | Pills or tiles that part to reveal an answer. |
 
-No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
+Building blocks: `LiquidGlassSurface`, `LiquidGlassContainer`, `GlassLayer`, `GlassPopup` / `GlassPopupController`.
 
-## AI assistants
+Site-only shadcn chrome from the React docs site (`src/components/ui/*`) is **not** part of the kit and was not ported.
 
-Point your assistant at `llms.txt`, or install the skill:
+## Agent skill
+
+Point your assistant at:
+
+- [`skills/flutter-liquid-glass/SKILL.md`](skills/flutter-liquid-glass/SKILL.md)
+- [`skills/liquid-glass/SKILL.md`](skills/liquid-glass/SKILL.md) (same Flutter skill, for `npx skills add cris-029/flutter-liquid-glass-ui`)
 
 ```sh
-npx skills add bilalgursen/liquid-glass
+npx skills add cris-029/flutter-liquid-glass-ui
 ```
 
-The skill (`skills/liquid-glass/`) tells agents which component to use, how to install it, and to copy files verbatim instead of re-implementing the glass.
+## Example
+
+```sh
+cd example
+flutter run
+```
+
+The showcase toggles dark and light mode and demonstrates every official component.
 
 ## Develop
 
 ```sh
-pnpm install
-pnpm dev     # Vite dev server
-pnpm build   # prerenders every page in English and Turkish, generates llms.txt, Markdown and the registry
+flutter pub get
+flutter analyze
+flutter test
 ```
 
-See `AGENTS.md` for the repo layout and rules. Deploys to Cloudflare Pages (`.output/public`).
+Requirements: Flutter 3.47+ / Dart 3.13+. Prefer Impeller on iOS and Android for the shader path. Tests use the painter fallback automatically.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. The original Liquid Glass UI is copyright © 2026 Bilal Abdullah Gürşen ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)). This Flutter port preserves that license and attribution.

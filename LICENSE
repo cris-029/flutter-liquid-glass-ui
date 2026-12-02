@@ -19,3 +19,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+---
+
+Flutter port
+------------
+This repository also contains a Flutter 3.x / Dart 3.x port of the original
+Liquid Glass UI (bilalgursen/liquid-glass), distributed under the same MIT
+License. The copyright notice above must be included in all copies or
+substantial portions of the Software.
