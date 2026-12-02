@@ -1,11 +1,10 @@
 # Liquid Glass UI for Flutter
 
-**Flutter 3.47+ / Dart 3.13+** port of [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass).
+**Flutter 3.47+ / Dart 3.13+** port.
 
 Apple-style glass components drawn with a custom GLSL fragment shader (fresnel / specular rim, subtle chromatic dispersion, organic edge distortion) plus a frosted `BackdropFilter`. When shaders are unavailable (headless tests, software renderers) the same surfaces fall back to a `CustomPainter` rim and sheen — no hard failures.
 
-This repository is a Flutter package. It is no longer a React 19 + Tailwind CSS v4 + Vite project.
-
+This repository is a Flutter package.
 ## Install
 
 In your app `pubspec.yaml`:
@@ -114,4 +113,4 @@ Requirements: Flutter 3.47+ / Dart 3.13+. Prefer Impeller on iOS and Android for
 
 ## License
 
-MIT. The original Liquid Glass UI is copyright © 2026 Bilal Abdullah Gürşen ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)). This Flutter port preserves that license and attribution.
+MIT. The original Liquid Glass UI is copyright © 2026 Cris Donald ([cris-029/flutter-liquid-glass-ui](https://github.com/cris-029/flutter-liquid-glass-ui)). This Flutter port preserves that license and attribution.
